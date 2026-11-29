@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Mikael Hazelwood E-Portfolio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout concept: a financial-statement feel. Ruled rows, dotted leaders, mono labels, one teal accent. */
+:root{
+  --bg:#F1FBF9; --surface:#FFFFFF; --ink:#0F2A33; --muted:#46636B; --rule:#CDEAE5;
+  --accent:#07857B; --accent-ink:#FFFFFF; --accent-soft:#D2F5EE; --note:#8A5A00; --note-soft:#FFF3D6;
+  --font-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1A1F; --surface:#112A31; --ink:#EAFBF8; --muted:#9FC4C0; --rule:#1F4048;
+    --accent:#3EE0CC; --accent-ink:#06211E; --accent-soft:#12403F; --note:#F6CF7A; --note-soft:#3A2E12; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1A1F; --surface:#112A31; --ink:#EAFBF8; --muted:#9FC4C0; --rule:#1F4048;
+  --accent:#3EE0CC; --accent-ink:#06211E; --accent-soft:#12403F; --note:#F6CF7A; --note-soft:#3A2E12; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3,h4{font-weight:700;line-height:1.15;letter-spacing:-.015em;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.label{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--font-mono)}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--rule);
+  margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.mono-badge{width:38px;height:38px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
+  font-family:var(--font-mono);font-weight:500;font-size:14px;flex:none}
+.brand b{font-weight:600}
+nav.main{display:flex;gap:2px;overflow-x:auto;max-width:100%}
+nav.main a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:14px;padding:8px 12px;border-bottom:2px solid transparent}
+nav.main a:hover{color:var(--ink)}
+nav.main a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:500}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:10px 20px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.pending{opacity:.55;cursor:not-allowed}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* edit mode */
+.editbar{display:none;background:var(--note-soft);border:1px solid var(--note);color:var(--ink);border-radius:6px;padding:12px 14px;margin-top:16px;font-size:14px}
+body.editing .editbar{display:block}
+.editbar .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.editpanel{display:none;margin-top:12px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+body.editing .editpanel.open{display:grid}
+.editpanel label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.editpanel input{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);width:100%}
+body.editing [data-k]{outline:1px dashed var(--accent);outline-offset:3px;border-radius:3px;cursor:text}
+body.editing [data-k]:focus{outline:2px solid var(--accent);background:var(--accent-soft)}
+body.editing .slot{cursor:pointer}
+.edit-only{display:none}
+body.editing .edit-only{display:block}
+
+/* pages */
+main{padding-block:32px 56px}
+.page-head{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:28px}
+.page-head h1{font-size:clamp(1.8rem,4vw,2.5rem);margin-top:6px}
+.page-head p{color:var(--muted);margin-top:8px;max-width:62ch}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+.status{display:inline-flex;gap:8px;align-items:center;font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;color:var(--accent);margin-bottom:14px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.hero h1{font-size:clamp(2.2rem,5.6vw,3.6rem);font-weight:800;letter-spacing:-.03em}
+.hero h1 span{color:var(--accent)}
+.hero .headline{font-size:1.15rem;font-weight:500;margin-top:12px;color:var(--ink)}
+.hero .welcome{margin-top:14px;color:var(--muted);max-width:56ch}
+.hero .btn-row{margin-top:24px}
+.statement{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:22px;box-shadow:0 8px 24px -12px rgba(7,133,123,.25)}
+.statement-head{display:flex;gap:16px;align-items:center;padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:6px}
+.headshot{width:96px;height:120px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--rule);display:grid;place-items:center;overflow:hidden;flex:none;position:relative;font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;padding:6px}
+.headshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.ledger{margin:0;padding:0;list-style:none}
+.ledger li{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.ledger li:last-child{border-bottom:0}
+.ledger .k{color:var(--muted);font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.05em;flex:none;display:inline-flex;align-items:center;gap:7px}
+.ledger .k .ico{width:15px;height:15px;color:var(--accent)}
+.ledger .dots{flex:1;border-bottom:1px dotted var(--muted);transform:translateY(-4px);min-width:12px;opacity:.6}
+.ledger .v{font-weight:500;text-align:right;min-width:0}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;margin-top:48px;border-top:2px solid var(--ink)}
+.pillar{padding:20px 20px 20px 0}
+.pillar+.pillar{padding-left:20px;border-left:1px solid var(--rule)}
+.pillar h3{font-size:1.1rem;margin-bottom:8px}
+.pillar p{color:var(--muted);font-size:15px}
+.pillar a{display:inline-block;margin-top:12px;font-size:14px;font-weight:500}
+
+/* about */
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start}
+.prose{display:flex;flex-direction:column;gap:14px;max-width:65ch}
+.prose p{color:var(--ink)}
+.callout{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:24px}
+.callout h3{font-size:1.25rem;margin:8px 0 12px}
+.callout p{color:var(--muted);font-size:15px;margin-bottom:10px}
+.section-title{font-size:1.35rem;margin:48px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.skills h3{font-size:1rem;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--ink);border:1px solid var(--rule)}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.hl>div{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:20px}
+.hl h3{font-size:1rem;margin:6px 0 8px}
+.hl p{font-size:14px;color:var(--muted)}
+
+/* showcase */
+.project{background:var(--surface);border:1px solid var(--rule);border-radius:18px;margin-bottom:28px;overflow:hidden}
+.project-head{padding:22px 24px;border-bottom:1px solid var(--rule)}
+.project-head h2{font-size:1.4rem;margin:6px 0 8px}
+.project-head p{color:var(--muted);max-width:68ch}
+.project-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0}
+.project-text{padding:22px 24px;display:flex;flex-direction:column;gap:18px}
+.project-text h3{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px;font-weight:500}
+.project-text p{font-size:15px}
+.project-side{border-left:1px solid var(--rule);padding:22px 24px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.slot{aspect-ratio:16/10;max-width:100%;border:1px dashed var(--muted);border-radius:6px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted);position:relative;overflow:hidden;padding:10px}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.slot.has{border-style:solid;border-color:var(--rule)}
+.slot-empty-note{display:block}
+body:not(.editing) .slot:not(.has){display:none}
+
+/* resume */
+.sheet{background:var(--surface);border:1px solid var(--rule);border-radius:18px;padding:clamp(20px,5vw,44px)}
+.sheet-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:24px}
+.sheet-head h2{font-size:1.9rem;letter-spacing:-.01em}
+.sheet-head .hd{color:var(--accent);font-weight:500;margin-top:4px}
+.sheet-head .contact{font-size:14px;color:var(--muted);text-align:right;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sheet h3.sec{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:6px;margin:26px 0 12px;font-weight:500}
+.entry-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.entry-head h4{font-size:1rem}
+.entry-head .when{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.entry .where{color:var(--accent);font-size:14px;margin-bottom:6px}
+.entry ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.cols ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.note{margin-top:18px;font-size:13px;color:var(--muted)}
+
+/* courses */
+.course{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;padding-block:28px;border-top:1px solid var(--rule)}
+.course:first-of-type{border-top:2px solid var(--ink)}
+.course h2{font-size:1.3rem;margin:6px 0 10px}
+.course .what{color:var(--muted);font-size:15px}
+.course .reflect{background:var(--accent-soft);border:1px solid var(--rule);border-radius:16px;padding:18px 20px}
+.course .reflect h3{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:500;margin-bottom:6px}
+.course .reflect p{font-size:15px;margin-bottom:8px}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:26px}
+.card h2{font-size:1.2rem;margin-bottom:6px}
+.card>p{color:var(--muted);font-size:15px}
+.email-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.email-text{font-family:var(--font-mono);font-size:14px;overflow-wrap:anywhere}
+
+footer{border-top:1px solid var(--rule);padding-block:22px;color:var(--muted);font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;z-index:40;max-width:calc(100% - 32px)}
+
+/* alternating light and dark: dark surfaces re-point the tokens, so everything inside restyles itself */
+.band,.on-dark,.project:nth-of-type(even),.site-foot{--surface:#10525A;--bg:#0A3338;--ink:#EAFBF8;--muted:#A9D3CE;--rule:#27747B;--accent:#5EEAD4;--accent-ink:#06211E;--accent-soft:#12595E;background:#0B3F44;color:var(--ink)}
+.band,.site-foot{box-shadow:0 0 0 100vmax #0B3F44;clip-path:inset(0 -100vmax)}
+.band{padding-block:36px}
+.band .section-title{margin:0 0 18px}
+.course.band{border-top:0}
+.site-foot{border-top:0;padding-block:28px}
+.sheet-head.on-dark{padding:22px 24px;border-bottom:0;border-radius:14px;margin-bottom:8px}
+.project:nth-of-type(even) .project-head{border-bottom-color:var(--rule)}
+
+/* résumé layout */
+.comp{display:grid;gap:8px}
+.comp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:8px 20px;background:var(--accent-soft);border-radius:12px;padding:12px 16px;align-items:center}
+.comp-k{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.comp-v{font-size:14.5px}
+.entry+.entry{margin-top:20px}
+.honors{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+@media (max-width:760px){.comp-row{grid-template-columns:minmax(0,1fr)}}
+
+/* icons and modern touches */
+.ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+.btn .ico{width:16px;height:16px;vertical-align:middle}
+.pico{width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:12px}
+.pico .ico{width:22px;height:22px}
+.pillar .label{margin-bottom:2px}
+.pillar a .ico{width:15px;height:15px;transition:transform .2s}
+.pillar a:hover .ico{transform:translateX(3px)}
+.hero{position:relative}
+.statement{position:relative}
+.statement::before{content:"";position:absolute;top:-14px;right:-14px;width:110px;height:110px;background-image:radial-gradient(var(--accent) 1.6px,transparent 1.7px);background-size:14px 14px;opacity:.4;z-index:-1;border-radius:16px}
+.page-head .label{display:inline-flex;align-items:center;gap:8px}
+.page-head .label::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--accent);display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:40px}
+.stat{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:14px 16px}
+.stat .pico{margin:0;width:42px;height:42px;border-radius:12px}
+.stat b{display:block;font-size:1.25rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.stat .t{font-size:13px;color:var(--muted)}
+.hl>div,.card,.project,.stat{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.hl>div:hover,.stat:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px -14px rgba(7,133,123,.45)}
+@media (prefers-reduced-motion:no-preference){.status i{animation:pulse 2.2s ease-out infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent)}70%,100%{box-shadow:0 0 0 9px transparent}}}
+@media (prefers-reduced-motion:reduce){.hl>div:hover,.stat:hover{transform:none}}
+@media (max-width:760px){
+  .hero,.two,.project-body,.course,.contact-grid{grid-template-columns:minmax(0,1fr)}
+  .project-side{border-left:0;border-top:1px solid var(--rule)}
+  .pillar,.pillar+.pillar{padding:18px 0;border-left:0;border-top:1px solid var(--rule)}
+  .pillars{border-top:2px solid var(--ink)}
+  .pillar:first-child{border-top:0}
+  .sheet-head .contact{text-align:left}
+}
+@media (prefers-reduced-motion:no-preference){ .page{animation:in .25s ease-out} @keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}} }
+</style>
+
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}html{-webkit-text-size-adjust:100%}.headshot span{font-family:var(--font-mono);font-size:30px;font-weight:500;color:var(--accent)}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
+<symbol id="i-grad" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></symbol>
+</defs></svg>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#home">
+      <span class="mono-badge" data-monogram>MH</span>
+      <span><b data-k="name" data-plain>Mikael Hazelwood</b><br><span class="label">E-Portfolio</span></span>
+    </a>
+    <nav class="main" aria-label="Main navigation">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#about" data-nav="about">About Me</a>
+      <a href="#showcase" data-nav="showcase">Showcase</a>
+      <a href="#courses" data-nav="courses">Courses</a>
+      <a href="#resume" data-nav="resume">Résumé</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="page" id="page-home" hidden>
+  <div class="hero">
+    <div>
+      <div class="status"><i></i><span data-k="status">Open to internships and entry-level business roles</span></div>
+      <h1>Hi, I'm <span data-k="name" data-plain>Mikael Hazelwood</span>.</h1>
+      <p class="headline" data-k="headline" data-plain>Accounting major, minor in Information Technology</p>
+      <p class="welcome" data-k="welcome">Welcome to my e-portfolio. I am studying accounting and technology with a focus on financial management, accounting software and business operations. This site shows how I use both to help businesses make better decisions.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="#showcase">See my work <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn" href="#resume">View résumé</a>
+        <a class="btn" href="#contact">Contact me</a>
+      </div>
+    </div>
+    <aside class="statement" aria-label="Summary">
+      <div class="statement-head">
+        <div class="headshot slot-photo" id="headshot" data-img="headshot"><span>MH</span></div>
+        <div>
+          <div class="label">Summary</div>
+          <div style="font-weight:600;font-size:1.1rem;margin-top:2px" data-k="name" data-plain>Mikael Hazelwood</div>
+          <div style="font-size:13px;color:var(--muted)" data-k="location" data-plain>Saint Vincent and the Grenadines</div>
+        </div>
+      </div>
+      <ul class="ledger">
+        <li><span class="k">Major</span><span class="dots"></span><span class="v" data-k="l-major" data-plain>Accounting</span></li>
+        <li><span class="k">Minor</span><span class="dots"></span><span class="v" data-k="l-minor" data-plain>Information Technology</span></li>
+        <li><span class="k">Software</span><span class="dots"></span><span class="v" data-k="l-soft" data-plain>QuickBooks Online</span></li>
+        <li><span class="k">Strength</span><span class="dots"></span><span class="v" data-k="l-strength" data-plain>Customer service and operations</span></li>
+      </ul>
+    </aside>
+  </div>
+
+  <div class="stats band">
+    <div class="stat"><div class="pico"><svg class="ico"><use href="#i-folder"/></svg></div><div><b>4</b><span class="t">Showcase projects</span></div></div>
+    <div class="stat"><div class="pico"><svg class="ico"><use href="#i-book"/></svg></div><div><b>3</b><span class="t">Course reflections</span></div></div>
+    <div class="stat"><div class="pico"><svg class="ico"><use href="#i-grad"/></svg></div><div><b>2 fields</b><span class="t">Accounting and IT</span></div></div>
+  </div>
+
+  <div class="pillars">
+    <div class="pillar">
+      <div class="pico"><svg class="ico"><use href="#i-calc"/></svg></div><div class="label">Accounting</div>
+      <h3 style="margin-top:6px" data-k="p1t" data-plain>Financial and accounting operations</h3>
+      <p data-k="p1">Keeping accurate records in QuickBooks Online, recording journal entries, and preparing Profit and Loss statements and Balance Sheets that support sound decisions.</p>
+      <a href="#showcase">See the accounting project <svg class="ico"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="pillar">
+      <div class="pico"><svg class="ico"><use href="#i-cpu"/></svg></div><div class="label">Technology</div>
+      <h3 style="margin-top:6px" data-k="p2t" data-plain>Information technology</h3>
+      <p data-k="p2">Studying cloud computing, networking and AI tools, and how organizations use them to run better and serve customers.</p>
+      <a href="#courses">See my courses <svg class="ico"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="pillar">
+      <div class="pico"><svg class="ico"><use href="#i-trend"/></svg></div><div class="label">Business</div>
+      <h3 style="margin-top:6px" data-k="p3t" data-plain>Marketing and customer relationships</h3>
+      <p data-k="p3">Using segmentation, targeting, positioning and the 4Ps to plan ventures, and clear, patient service to keep customers coming back.</p>
+      <a href="#about">Read my approach <svg class="ico"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="page-about" hidden>
+  <div class="page-head">
+    <div class="label">Background and approach</div>
+    <h1>About Me</h1>
+  </div>
+  <div class="two">
+    <div class="prose" data-k="about-bio">
+      <p>My name is Mikael Hazelwood. I am studying Accounting with a minor in Information Technology in Saint Vincent and the Grenadines. My academic interests center on how financial information, accounting systems and digital technologies support effective business management.</p>
+      <p>I am especially interested in how accounting software helps small businesses keep accurate records, monitor performance and make informed decisions.</p>
+      <p>Information technology complements my accounting studies by letting me explore the systems and digital tools modern organizations depend on. I also enjoy marketing and entrepreneurship, particularly finding business opportunities and building strategies that meet customer needs.</p>
+      <p>Whether I am designing a cashless vending business from the ground up, reconciling financial statements in QuickBooks Online, or using AI tools to speed up visual branding, I bring an organized, solution-focused mindset.</p>
+    </div>
+    <aside class="callout">
+      <div class="label">Career philosophy</div>
+      <h3 data-k="phil-title" data-plain>Building trust through accuracy and follow-through</h3>
+      <div data-k="phil-body">
+        <p>I believe successful operations rest on accuracy, integrity, clear communication and steady improvement.</p>
+        <p>I approach problems by understanding the challenge, weighing the available information and choosing a practical solution. I see technology as a tool for better performance and better customer experiences.</p>
+        <p>As I grow professionally, I want to deepen my accounting expertise while learning more about information systems and digital business.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="band">
+  <h2 class="section-title">Skills</h2>
+  <div class="skills">
+    <div><h3>Accounting and operations</h3><div class="chips" data-k="sk1"><span class="chip">QuickBooks Online</span><span class="chip">Journal entries</span><span class="chip">Profit and Loss statements</span><span class="chip">Balance Sheets</span><span class="chip">Budgeting and cash flow</span></div></div>
+    <div><h3>Marketing and strategy</h3><div class="chips" data-k="sk2"><span class="chip">STP analysis</span><span class="chip">4Ps marketing mix</span><span class="chip">Relationship marketing</span><span class="chip">Brand positioning</span><span class="chip">Consumer behavior</span></div></div>
+    <div><h3>Digital and technical tools</h3><div class="chips" data-k="sk3"><span class="chip">Generative AI tools</span><span class="chip">Cloud computing concepts</span><span class="chip">Microsoft Office and OneDrive</span><span class="chip">Google Workspace</span><span class="chip">Data analysis</span></div></div>
+  </div>
+  </div>
+
+  <h2 class="section-title">Academic and leadership highlights</h2>
+  <div class="hl">
+    <div><div class="label">Coursework</div><h3 data-k="h1t" data-plain>Business foundation</h3><p data-k="h1">Principles of Marketing, Financial Accounting, Business Calculus, and Computer and Networking Concepts.</p></div>
+    <div><div class="label">Entrepreneurship</div><h3 data-k="h2t" data-plain>Venture planning and market research</h3><p data-k="h2">Wrote a full startup and marketing plan for AM Vends, a cashless vending business for local commercial venues.</p></div>
+    <div><div class="label">Communication</div><h3 data-k="h3t" data-plain>Presentations and peer review</h3><p data-k="h3">Experience with persuasive presentations, peer portfolio evaluations and clear communication with different audiences.</p></div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="page" id="page-showcase" hidden>
+  <div class="page-head">
+    <div class="label">Applied work</div>
+    <h1>Project Showcase</h1>
+    <p data-k="show-intro">Four projects from my coursework. Each one lists the goal, the tools, my role and what I learned.</p>
+  </div>
+
+  <article class="project">
+    <div class="project-head">
+      <div class="label">Marketing and strategy</div>
+      <h2 data-k="pj1-t" data-plain>AM Vends: cashless vending business plan</h2>
+      <p data-k="pj1-s">A startup business plan and STP and 4Ps marketing strategy for cashless automated retail in high-traffic venues across Saint Vincent and the Grenadines.</p>
+    </div>
+    <div class="project-body">
+      <div class="project-text">
+        <div><h3>Goal</h3><p data-k="pj1-g">People in busy places such as gyms, schools, hotels, airports and seaports often face long waits or limited hours for basic refreshments. I set out to design a modern automated vending business suited to Saint Vincent and the Grenadines.</p></div>
+        <div><h3>Tools and methods</h3><p data-k="pj1-tools">STP segmentation, 4Ps marketing mix, competitive benchmarking, business model canvas, financial feasibility.</p></div>
+        <div><h3>My role</h3><p data-k="pj1-r">Author of the business plan and marketing strategy. I segmented the market, chose high-footfall venues, defined a 24/7 cashless positioning, and planned products, pricing, venue partnerships and launch promotions.</p></div>
+        <div><h3>What I learned</h3><p data-k="pj1-l">Careful segmentation prevents wasted startup money. Matching products to each venue, such as hydration and protein at gyms and travel essentials at seaports, makes a small venture stronger from day one.</p></div>
+      </div>
+      <div class="project-side">
+        <div class="label">Screenshots and links</div>
+        <div class="slot" data-img="pj1-a"><span>Add a screenshot or slide</span></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="project">
+    <div class="project-head">
+      <div class="label">Accounting and finance</div>
+      <h2 data-k="pj2-t" data-plain>Corporate financial reporting in QuickBooks Online</h2>
+      <p data-k="pj2-s">An accounting cycle simulation in QuickBooks Online covering journal entries, equity and dividends, and financial statements.</p>
+    </div>
+    <div class="project-body">
+      <div class="project-text">
+        <div><h3>Goal</h3><p data-k="pj2-g">Keep a clean general ledger through an accounting cycle, classify operating transactions and shareholder dividends correctly, and produce reliable financial reports.</p></div>
+        <div><h3>Tools and methods</h3><p data-k="pj2-tools">QuickBooks Online, general ledger and journal entries, Profit and Loss reporting, Balance Sheet reconciliation, equity and dividend accounting.</p></div>
+        <div><h3>My role</h3><p data-k="pj2-r">I set up the chart of accounts, recorded multi-step journal entries including asset adjustments and dividend payouts, checked the trial balance, and analyzed the resulting Profit and Loss statement and Balance Sheet.</p></div>
+        <div><h3>What I learned</h3><p data-k="pj2-l">Every operating decision flows into the statements. Checking account classifications early saves hours during reconciliation and gives leaders numbers they can trust.</p></div>
+      </div>
+      <div class="project-side">
+        <div class="label">Screenshots and links</div>
+        <div class="slot" data-img="pj2-a"><span>Add a screenshot of a report</span></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="project">
+    <div class="project-head">
+      <div class="label">Digital and technology</div>
+      <h2 data-k="pj3-t" data-plain>AI visual integration and brand strategy presentation</h2>
+      <p data-k="pj3-s">A screencast and workflow guide showing how generative AI tools speed up brand identity and marketing asset creation.</p>
+    </div>
+    <div class="project-body">
+      <div class="project-text">
+        <div><h3>Goal</h3><p data-k="pj3-g">Small businesses often cannot afford a design agency for early branding. I wanted to show a practical, ethical and repeatable way to prototype logos and promotional graphics with AI visual tools.</p></div>
+        <div><h3>Tools and methods</h3><p data-k="pj3-tools">Generative AI visual tools, prompt writing, brand identity design, screencast production, digital marketing workflows.</p></div>
+        <div><h3>My role</h3><p data-k="pj3-r">I created branding concepts, including a minimalist coffee-shop logo prototype, from structured prompts, then recorded a step-by-step screencast on refining typography, color contrast and brand consistency.</p></div>
+        <div><h3>What I learned</h3><p data-k="pj3-l">AI speeds up the work, but human direction still makes the difference. Turning brand values into precise prompts connected creative marketing ideas to technical execution.</p></div>
+      </div>
+      <div class="project-side">
+        <div class="label">Screenshots and links</div>
+        <div class="slot" data-img="pj3-a"><span>Add the logo prototype</span></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="project">
+    <div class="project-head">
+      <div class="label">Digital and technology</div>
+      <h2 data-k="pj4-t" data-plain>Community cloud and networking app concept</h2>
+      <p data-k="pj4-s">A systems design proposal that applies cloud computing and TCP/IP networking basics to improve access to community resources.</p>
+    </div>
+    <div class="project-body">
+      <div class="project-text">
+        <div><h3>Goal</h3><p data-k="pj4-g">Local community services often share information in scattered ways and coordinate by hand. I designed a lightweight, accessible platform on reliable cloud infrastructure and modern networking standards.</p></div>
+        <div><h3>Tools and methods</h3><p data-k="pj4-tools">Cloud computing architecture, TCP/IP and networking fundamentals, systems analysis, user-centered design, technical documentation.</p></div>
+        <div><h3>My role</h3><p data-k="pj4-r">I mapped client-server data flows, cloud storage redundancy and mobile-first access needs, and documented how cloud scalability keeps service running at low cost for community groups.</p></div>
+        <div><h3>What I learned</h3><p data-k="pj4-l">Knowing how cloud servers and network protocols deliver data helps me talk clearly with IT and technical teams.</p></div>
+      </div>
+      <div class="project-side">
+        <div class="label">Diagrams and links</div>
+        <div class="slot" data-img="pj4-a"><span>Add a system diagram</span></div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- COURSES -->
+<section class="page" id="page-courses" hidden>
+  <div class="page-head">
+    <div class="label">Bonus page</div>
+    <h1>Courses with Reflection</h1>
+    <p data-k="courses-intro">Three courses that shaped how I think about business and technology, and what I took from each.</p>
+  </div>
+
+  <div class="course">
+    <div>
+      <div class="label">Course</div>
+      <h2 data-k="c1-t" data-plain>Financial Accounting</h2>
+      <p class="what" data-k="c1-w">I learned to record transactions, post journal entries, prepare Profit and Loss statements and Balance Sheets, and use QuickBooks Online to do it.</p>
+    </div>
+    <div class="reflect">
+      <h3>Reflection</h3>
+      <div data-k="c1-r">
+        <p>This course showed me that accounting is a story told in numbers. Each entry I recorded changed the statements, so I learned to slow down, classify accounts carefully and check my work early.</p>
+        <p>I can use these skills to keep a small business's books accurate and to explain its financial position to the people who run it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="course band">
+    <div>
+      <div class="label">Course</div>
+      <h2 data-k="c2-t" data-plain>Principles of Marketing</h2>
+      <p class="what" data-k="c2-w">I studied segmentation, targeting and positioning, the 4Ps, consumer behavior and relationship marketing, and applied them in the AM Vends plan.</p>
+    </div>
+    <div class="reflect">
+      <h3>Reflection</h3>
+      <div data-k="c2-r">
+        <p>Marketing taught me to start with the customer. Choosing who to serve, and why, made every later decision about product, price, place and promotion easier.</p>
+        <p>In a real business I would use these tools to test an idea on paper before spending money on it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="course">
+    <div>
+      <div class="label">Course</div>
+      <h2 data-k="c3-t" data-plain>Computer and Networking Concepts</h2>
+      <p class="what" data-k="c3-w">I learned how computers, networks and cloud services fit together, including TCP/IP and cloud architecture, and used them in the community app concept.</p>
+    </div>
+    <div class="reflect">
+      <h3>Reflection</h3>
+      <div data-k="c3-r">
+        <p>This course gave me a mental map of how data travels from a device to a server and back. It made technical conversations less intimidating.</p>
+        <p>As an accountant who understands the systems behind the software, I can work well with IT teams and help choose tools that fit a business.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESUME -->
+<section class="page" id="page-resume" hidden>
+  <div class="page-head">
+    <div class="label">Résumé</div>
+    <h1>Résumé and Credentials</h1>
+    <div class="btn-row" style="margin-top:16px">
+      <a class="btn primary" data-href="resume"><svg class="ico"><use href="#i-download"/></svg> Download PDF résumé</a>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head on-dark">
+      <div>
+        <h2 data-k="name" data-plain>Mikael Hazelwood</h2>
+        <div class="hd" data-k="r-headline" data-plain>Accounting major · IT minor · Member Service Representative</div>
+      </div>
+      <div class="contact">
+        <span data-k="location" data-plain>Saint Vincent and the Grenadines</span>
+        <span class="mono" data-k="email" data-plain>mikael.hazelwood@gmail.com</span>
+      </div>
+    </div>
+
+    <h3 class="sec">Professional profile</h3>
+    <p data-k="r-sum">Results-driven Accounting major with a minor in Information Technology at Monroe University, combining financial services experience, accounting accuracy and technical systems knowledge. Currently a Member Service Representative at GECCU, with hands-on proficiency in member account support, financial transactions, QuickBooks Online and digital workflows. Brings more than eight years of national athletic leadership and ITTF Level 1 coaching experience.</p>
+
+    <h3 class="sec">Core competencies</h3>
+    <div class="comp">
+      <div class="comp-row"><div class="comp-k">Accounting &amp; Finance</div><div class="comp-v" data-k="r-c1">Member financial services · QuickBooks Online (QBO) · Financial statements (P&amp;L, Balance Sheet) · Payroll · VAT · Accounts receivable/payable · Inventory control</div></div>
+      <div class="comp-row"><div class="comp-k">Information Technology</div><div class="comp-v" data-k="r-c2">Cloud and TCP/IP concepts · AI visual and productivity tools · Microsoft Office Suite · Google Workspace · Digital systems</div></div>
+      <div class="comp-row"><div class="comp-k">Member Relations &amp; Leadership</div><div class="comp-v" data-k="r-c3">Member service and retention · Relationship marketing · Administrative governance · Coaching · Program coordination</div></div>
+    </div>
+
+    <h3 class="sec">Professional and leadership experience</h3>
+
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-j1" data-plain>Member Service Representative</h4><span class="when" data-k="r-d1" data-plain>May 2026 – Present</span></div>
+      <div class="where" data-k="r-e1" data-plain>General Employees Co-operative Credit Union (GECCU)</div>
+      <ul data-k="r-b1">
+        <li>Deliver responsive, member-focused financial service, assisting credit union members with account inquiries, transactions and service solutions.</li>
+        <li>Maintain accurate member records and verify transaction documentation in line with credit union policies and compliance standards.</li>
+        <li>Build long-term member relationships by identifying financial service needs, resolving inquiries efficiently and upholding high service standards.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-j2" data-plain>Assistant Secretary/Treasurer &amp; Acting Secretary</h4><span class="when" data-k="r-d2" data-plain>Dec 2022 – Oct 2025</span></div>
+      <div class="where" data-k="r-e2" data-plain>SVG Table Tennis Association (SVGTTA)</div>
+      <ul data-k="r-b2">
+        <li>Managed association finances, prepared financial reports and maintained accurate administrative and governance records.</li>
+        <li>Coordinated executive meetings, documented official minutes and streamlined stakeholder communications.</li>
+        <li>Contributed to national tournaments, development programmes and regional representation.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-j3" data-plain>Certified Level 1 Coach &amp; Assistant Coach</h4><span class="when" data-k="r-d3" data-plain>Sept 2019 – Present</span></div>
+      <div class="where" data-k="r-e3" data-plain>Vincy Table Tennis Foundation &amp; Spencer's Table Tennis Club</div>
+      <ul data-k="r-b3">
+        <li>Design and deliver structured training programmes, technical drills and grassroots school development initiatives.</li>
+        <li>Mentor youth and national athletes; served as Assistant Coach at the 2023 OECS Championships and 2025 Junior Caribbean Championships.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-j4" data-plain>Project Assistant</h4><span class="when" data-k="r-d4" data-plain>Sept 2022 – Mar 2023</span></div>
+      <div class="where" data-k="r-e4" data-plain>Paradise Beach Hotel</div>
+      <ul data-k="r-b4">
+        <li>Supported front-desk hospitality operations, guest relations and on-site technical troubleshooting.</li>
+        <li>Assisted with administrative documentation, financial record-keeping and cross-departmental guest service coordination.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-j5" data-plain>Junior Accounts Clerk</h4><span class="when" data-k="r-d5" data-plain>Sept 2018 – Mar 2019</span></div>
+      <div class="where" data-k="r-e5" data-plain>Caribbean Lifestyles Ltd.</div>
+      <ul data-k="r-b5">
+        <li>Maintained accurate inventory and stock records while overseeing internal requisitions and product distributions.</li>
+        <li>Processed payroll, Value Added Tax (VAT) filings, accounts receivable and accounts payable.</li>
+      </ul>
+    </div>
+
+    <h3 class="sec">Education</h3>
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-s1" data-plain>Bachelor of Science in Accounting (Minor in Information Technology)</h4><span class="when" data-k="r-sd1" data-plain>In progress</span></div>
+      <div class="where" data-k="r-sw1" data-plain>Monroe University</div>
+      <p style="font-size:15px" data-k="r-sc1"><b>Relevant coursework:</b> Accounting Software Solutions (Small Business); Marketing Foundations; Introduction to Information Technology; Financial &amp; Managerial Accounting; Business Administration.</p>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-s2" data-plain>Caribbean Advanced Proficiency Examination (CAPE)</h4><span class="when" data-k="r-sd2" data-plain>2016 – 2018</span></div>
+      <div class="where" data-k="r-sw2" data-plain>St. Vincent Community College</div>
+      <p style="font-size:15px" data-k="r-sc2"><b>Relevant modules:</b> Costing Principles; Production &amp; Operations Management; Business Finance &amp; Accounting; Planning &amp; Decision Making; Small Business Management; Preparation of Financial Statements; Accounting Theory; Recording &amp; Control Systems; Mathematics; Communication Studies.</p>
+    </div>
+    <div class="entry">
+      <div class="entry-head"><h4 data-k="r-s3" data-plain>Caribbean Secondary Education Certificate (CSEC)</h4><span class="when" data-k="r-sd3" data-plain>2011 – 2016</span></div>
+      <div class="where" data-k="r-sw3" data-plain>St. Vincent Boys' Grammar School</div>
+      <p style="font-size:15px" data-k="r-sc3">Nine CSEC subjects, including Mathematics, Principles of Accounts, Principles of Business, Information Technology, English Language and Integrated Science.</p>
+    </div>
+
+    <h3 class="sec">Honors, certifications and athletic accomplishments</h3>
+    <ul class="honors" data-k="r-hon">
+      <li>ITTF Level 1 Coaching Certificate (2023); Olympic Day Certificate of Participation, SVG IOC (2021 and 2024).</li>
+      <li>SVGTTA National Table Tennis Championships: 1st Place, Mixed Teams (2025) and Junior Male Doubles (2017).</li>
+      <li>International representation: Senior Caribbean Championships, Barbados (2025); Junior Caribbean Championships, Guyana (2017).</li>
+      <li>St. Vincent Boys' Grammar School: Most Outstanding Business Student, Integrated Science and Table Tennis Awards (2016).</li>
+    </ul>
+
+    <h3 class="sec">References</h3>
+    <p data-k="r-ref">Available on request through the contact page.</p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="page" id="page-contact" hidden>
+  <div class="page-head">
+    <div class="label">Get in touch</div>
+    <h1>Contact and Connect</h1>
+    <p data-k="contact-intro">Interested in an internship, an entry-level role or a business collaboration? Email me directly. I reply within one to two business days.</p>
+  </div>
+  <div class="contact-grid" style="grid-template-columns:minmax(0,560px)">
+    <div class="card on-dark">
+      <h2>Other ways to reach me</h2>
+      <ul class="ledger" style="margin-top:12px">
+        <li><span class="k"><svg class="ico"><use href="#i-pin"/></svg>Location</span><span class="dots"></span><span class="v" data-k="location" data-plain>Saint Vincent and the Grenadines</span></li>
+        <li style="flex-wrap:wrap"><span class="k"><svg class="ico"><use href="#i-mail"/></svg>Email</span><span class="dots"></span><span class="v email-row"><span class="email-text" data-k="email" data-plain>mikael.hazelwood@gmail.com</span><button class="btn" type="button" id="copy-email" style="padding:5px 10px;font-size:13px">Copy</button></span></li>
+        <li id="gh-row"><span class="k"><svg class="ico"><use href="#i-code"/></svg>GitHub</span><span class="dots"></span><span class="v"><a data-href="github" class="mono" style="font-size:13px" data-linktext="github">Add link</a></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot">
+    <span>© <span id="yr">2026</span> <span data-k="name" data-plain>Mikael Hazelwood</span></span>
+    <span class="label">Accounting · Information Technology</span>
+  </div>
+</footer>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+  /* ---- SETTINGS: paste your links and image file names here ---- */
+  var LINKS={
+    resume:'',    // PDF link, e.g. 'Resume.pdf' if uploaded to the same GitHub folder
+    github:''     // GitHub profile link (optional)
+  };
+  var IMAGES={
+    headshot:'',  // e.g. 'headshot.jpg'
+    'pj1-a':'', 'pj2-a':'', 'pj3-a':'', 'pj4-a':''   // project images, e.g. 'am-vends.png'
+  };
+  /* -------------------------------------------------------------- */
+
+  var PAGES=['home','about','showcase','courses','resume','contact'];
+  function $(s,r){return (r||document).querySelector(s)}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+  var tt;function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},2800)}
+
+  function monogram(){
+    var n=($('[data-k="name"]').textContent||'').trim(), p=n.split(/\s+/).filter(Boolean);
+    var m=p.length>1?(p[0][0]+p[p.length-1][0]):n.slice(0,2);
+    $$('[data-monogram]').forEach(function(e){e.textContent=(m||'MH').toUpperCase()});
+    document.title=(n||'Portfolio')+' E-Portfolio';
+  }
+  function applyLinks(){
+    $$('[data-href]').forEach(function(a){
+      var u=LINKS[a.dataset.href]||'';
+      if(u){a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.classList.remove('pending');a.removeAttribute('aria-disabled')}
+      else{a.removeAttribute('href');a.classList.add('pending');a.setAttribute('aria-disabled','true')}
+    });
+    $$('[data-linktext]').forEach(function(el){
+      var u=LINKS[el.dataset.linktext]||'';
+      if(u) el.textContent=u.replace(/^https?:\/\/(www\.)?/,'');
+      else el.textContent='Coming soon';
+    });
+  }
+  if(!LINKS.github){var gr=$('#gh-row'); if(gr) gr.remove();}
+  document.addEventListener('click',function(e){var a=e.target.closest('a.pending');if(a){e.preventDefault();toast('This link is not available yet.')}});
+  function applyImages(){
+    $$('[data-img]').forEach(function(box){
+      var u=IMAGES[box.dataset.img]; if(!u) return;
+      var img=document.createElement('img'); img.alt=''; img.src=u; box.appendChild(img); box.classList.add('has');
+      var sp=$('span',box); if(sp) sp.hidden=true;
+    });
+  }
+  var cb=$('#copy-email');
+  if(cb) cb.addEventListener('click',function(){
+    var t=$('#page-contact [data-k="email"]'), txt=t.textContent.trim();
+    function fallback(){var r=document.createRange();r.selectNodeContents(t);var s=getSelection();s.removeAllRanges();s.addRange(r);toast('Email selected. Press Ctrl+C or Cmd+C to copy.')}
+    try{navigator.clipboard.writeText(txt).then(function(){toast('Email copied')},fallback)}catch(e){fallback()}
+  });
+  function route(){
+    var h=(location.hash||'').replace('#',''); if(PAGES.indexOf(h)<0) h='home';
+    PAGES.forEach(function(p){ $('#page-'+p).hidden=(p!==h) });
+    $$('[data-nav]').forEach(function(a){ if(a.dataset.nav===h) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') });
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);
+  var H3ICON={'Goal':'target','Tools and methods':'layers','My role':'user','What I learned':'bulb','Reflection':'book'};
+  $$('.project-text h3, .reflect h3').forEach(function(h){var id=H3ICON[h.textContent.trim()]; if(id) h.insertAdjacentHTML('afterbegin','<svg class="ico"><use href="#i-'+id+'"/></svg>')});
+  $('#yr').textContent=new Date().getFullYear();
+  monogram();applyLinks();applyImages();route();
+})();
+</script>
+
+</body>
+</html>
